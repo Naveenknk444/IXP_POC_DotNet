@@ -60,7 +60,11 @@ var details = await http.GetStringAsync($"{baseUrl}/projects/{projectId}?api-ver
 Console.WriteLine(details);
 
 // 3. Watch the input folder and process every PDF that appears
-Console.WriteLine("Watching C:\\IXP_POC\\input ... press Ctrl+C to stop.");
+// how many files to process at the same time (Processing:MaxParallelFiles, default 3)
+if (!int.TryParse(config["Processing:MaxParallelFiles"], out var maxParallelFiles) || maxParallelFiles < 1)
+    maxParallelFiles = 3;
+
+Console.WriteLine($"Watching C:\\IXP_POC\\input, up to {maxParallelFiles} files at a time ... press Ctrl+C to stop.");
 
 while (true)
 {
@@ -68,9 +72,9 @@ while (true)
         .Where(IsReady)
         .ToList();
 
-    // up to 3 files at the same time
+    // several files at the same time, limited by maxParallelFiles
     await Parallel.ForEachAsync(files,
-        new ParallelOptions { MaxDegreeOfParallelism = 3 },
+        new ParallelOptions { MaxDegreeOfParallelism = maxParallelFiles },
         async (pdf, ct) => await ProcessFileAsync(pdf));
 
     await Task.Delay(5000);

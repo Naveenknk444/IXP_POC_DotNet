@@ -107,7 +107,7 @@ Base URL: `https://cloud.uipath.com/ravanlab/DefaultTenant/du_/api/framework`
 7. **Save:** writes the JSON to `output` with the same name as the PDF.
 8. **Move:** PDF → `processed` on success, → `failed` on any error. A failure in one file does not stop the others.
 9. **Watch mode:** the whole thing runs inside a loop that checks the input folder every 5 seconds, skipping files still being copied. Stop with Ctrl+C.
-10. **Parallel processing:** each pass collects the ready PDFs and processes up to 3 at the same time (`Parallel.ForEachAsync`). Steps 3–8 run per file in `ProcessFileAsync`, sharing one `HttpClient` and one token.
+10. **Parallel processing:** each pass collects the ready PDFs and processes up to 3 at the same time (`Parallel.ForEachAsync`). Steps 3–8 run per file in `ProcessFileAsync`, sharing one `HttpClient` and one token. The limit comes from `Processing:MaxParallelFiles` in `appsettings.json` (default 3); restart the app after changing it.
 
 Because several files run at once, their log lines are mixed together, so every line starts with the file name:
 

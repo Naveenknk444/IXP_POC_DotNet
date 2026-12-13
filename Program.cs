@@ -58,3 +58,72 @@ Console.WriteLine($"Found project: {project.GetProperty("name")} ({projectId})")
 // Show project details (tags, extractors) for the next step
 var details = await http.GetStringAsync($"{baseUrl}/projects/{projectId}?api-version=1.0");
 Console.WriteLine(details);
+
+// 3. Process every PDF in the input folder
+foreach (var pdf in Directory.GetFiles(@"C:\IXP_POC\input", "*.pdf"))
+{
+    var name = Path.GetFileName(pdf);
+    Console.WriteLine($"\n=== Processing {name} ===");
+    try
+    {
+        // 1. Upload for digitization
+        using var form = new MultipartFormDataContent();
+        form.Add(new ByteArrayContent(File.ReadAllBytes(pdf))
+            { Headers = { ContentType = new("application/pdf") } }, "File", name);
+        var start = await http.PostAsync(
+            $"{baseUrl}/projects/{projectId}/digitization/start?api-version=1.0", form);
+        start.EnsureSuccessStatusCode();
+        var docId = JsonDocument.Parse(await start.Content.ReadAsStringAsync())
+            .RootElement.GetProperty("documentId").GetString();
+
+        // 2. Wait for digitization
+        while (true)
+        {
+            var r = await http.GetStringAsync(
+                $"{baseUrl}/projects/{projectId}/digitization/result/{docId}?api-version=1.0");
+            var status = JsonDocument.Parse(r).RootElement.GetProperty("status").GetString();
+            Console.WriteLine($"Digitization: {status}");
+            if (status == "Succeeded") break;
+            if (status == "Failed") throw new Exception("Digitization failed");
+            await Task.Delay(3000);
+        }
+
+        // 3. Start extraction
+        var body = new StringContent($"{{\"documentId\":\"{docId}\"}}",
+            System.Text.Encoding.UTF8, "application/json");
+        var ex = await http.PostAsync(
+            $"{baseUrl}/projects/{projectId}/extractors/gpt_ixp_4/extraction/start?api-version=1.0", body);
+        ex.EnsureSuccessStatusCode();
+        var resultUrl = JsonDocument.Parse(await ex.Content.ReadAsStringAsync())
+            .RootElement.GetProperty("resultUrl").GetString();
+
+        // 4. Wait for extraction, save JSON
+        while (true)
+        {
+            var r = await http.GetStringAsync(resultUrl);
+            var status = JsonDocument.Parse(r).RootElement.GetProperty("status").GetString();
+            Console.WriteLine($"Extraction: {status}");
+            if (status == "Succeeded")
+            {
+                var outFile = Path.Combine(@"C:\IXP_POC\output",
+                    Path.GetFileNameWithoutExtension(pdf) + ".json");
+                File.WriteAllText(outFile, r);
+                Console.WriteLine($"Saved: {outFile}");
+                break;
+            }
+            if (status == "Failed") throw new Exception("Extraction failed");
+            await Task.Delay(3000);
+        }
+
+        // 5. Success → processed
+        File.Move(pdf, Path.Combine(@"C:\IXP_POC\processed", name), true);
+        Console.WriteLine($"Moved to processed");
+    }
+    catch (Exception e)
+    {
+        // Any error → failed
+        Console.WriteLine($"FAILED: {e.Message}");
+        File.Move(pdf, Path.Combine(@"C:\IXP_POC\failed", name), true);
+    }
+}
+Console.WriteLine("\nAll done.");

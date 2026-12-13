@@ -14,6 +14,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- IXP_JsonFormatter is a separate project in a subfolder; keep its files out of this one -->
+    <Compile Remove="IXP_JsonFormatter\**" />
+    <None Remove="IXP_JsonFormatter\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

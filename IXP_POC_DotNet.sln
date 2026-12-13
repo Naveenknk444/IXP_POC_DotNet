@@ -3,9 +3,13 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36518.9
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IXP_POC_DotNet", "IXP_POC_DotNet.csproj", "{915EE2B8-13F2-6323-1D8D-1B355EC5B6B5}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IXP_POC_DotNet", "src\IXP_POC_DotNet\IXP_POC_DotNet.csproj", "{915EE2B8-13F2-6323-1D8D-1B355EC5B6B5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IXP_JsonFormatter", "IXP_JsonFormatter\IXP_JsonFormatter.csproj", "{05B576FA-D9E3-48B8-BE08-6D9AE3B9756D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IXP_JsonFormatter", "src\IXP_JsonFormatter\IXP_JsonFormatter.csproj", "{05B576FA-D9E3-48B8-BE08-6D9AE3B9756D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IXP_Shared", "src\IXP_Shared\IXP_Shared.csproj", "{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -41,9 +45,24 @@ Global
 		{05B576FA-D9E3-48B8-BE08-6D9AE3B9756D}.Release|x64.Build.0 = Release|Any CPU
 		{05B576FA-D9E3-48B8-BE08-6D9AE3B9756D}.Release|x86.ActiveCfg = Release|Any CPU
 		{05B576FA-D9E3-48B8-BE08-6D9AE3B9756D}.Release|x86.Build.0 = Release|Any CPU
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}.Debug|x64.Build.0 = Debug|Any CPU
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}.Debug|x86.Build.0 = Debug|Any CPU
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}.Release|x64.ActiveCfg = Release|Any CPU
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}.Release|x64.Build.0 = Release|Any CPU
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}.Release|x86.ActiveCfg = Release|Any CPU
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{7513307C-8B51-43FC-BDA2-44E7B3F71D1F} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {2FA9574F-AC72-41F6-92A5-F3AD934434D7}

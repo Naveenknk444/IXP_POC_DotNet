@@ -23,7 +23,7 @@ Fake documents only, personal UiPath account, personal laptop.
 ## 1. Goal
 
 - Drop a PDF into an input folder (stands in for the SFTP input folder).
-- A .NET console app picks it up and sends it to UiPath IXP.
+- A .NET console app picks it up and sends it to UiPath IXP, up to 3 files at a time.
 - IXP extracts 50 fields from a promissory note.
 - The app saves the JSON to an output folder and moves the PDF to `processed` or `failed`.
 
@@ -105,8 +105,17 @@ Base URL: `https://cloud.uipath.com/ravanlab/DefaultTenant/du_/api/framework`
 5. **Extract:** posts the `documentId` to `/extractors/gpt_ixp_4/extraction/start`. Returns a `resultUrl`.
 6. **Wait:** checks the `resultUrl` every 3 seconds until `Succeeded`.
 7. **Save:** writes the JSON to `output` with the same name as the PDF.
-8. **Move:** PDF → `processed` on success, → `failed` on any error, then on to the next file.
+8. **Move:** PDF → `processed` on success, → `failed` on any error. A failure in one file does not stop the others.
 9. **Watch mode:** the whole thing runs inside a loop that checks the input folder every 5 seconds, skipping files still being copied. Stop with Ctrl+C.
+10. **Parallel processing:** each pass collects the ready PDFs and processes up to 3 at the same time (`Parallel.ForEachAsync`). Steps 3–8 run per file in `ProcessFileAsync`, sharing one `HttpClient` and one token.
+
+Because several files run at once, their log lines are mixed together, so every line starts with the file name:
+
+```text
+[promissory_note_12_PN-2026-10444.pdf] Digitization: Succeeded
+[promissory_note_13_PN-2026-10481.pdf] Extraction: Running
+[promissory_note_12_PN-2026-10444.pdf] Saved: C:\IXP_POC\output\promissory_note_12_PN-2026-10444.json
+```
 
 ## 10. Reading the result JSON
 
@@ -141,6 +150,7 @@ Example from note 11: almost every field was about 0.999, but `borrower_city` wa
 
 - End to end working: input → IXP → JSON in output → PDF moved to processed.
 - Watch mode added so new files are picked up automatically.
+- Parallel processing added (up to 3 files at a time). Not yet run end to end.
 
 ## 13. Possible next steps
 
